@@ -1,0 +1,74 @@
+{
+  "id": "seven-days-to-die",
+  "name": "7 Days to Die Dedicated Server",
+  "version": "1.0.0",
+  "author": "Shenniko",
+  "description": "WindowsGSH module for installing, configuring, running, importing, and backing up the stable 7 Days to Die dedicated server.",
+  "url": "https://github.com/WindowsGSH/WindowsGSH.7DaysToDie",
+  "homepage": "https://developer.valvesoftware.com/wiki/7_Days_to_Die_Dedicated_Server",
+  "repository": "https://github.com/WindowsGSH/WindowsGSH.7DaysToDie",
+  "sourceUrl": "https://github.com/WindowsGSH/WindowsGSH.7DaysToDie",
+  "color": "#1E8449",
+  "moduleApiVersion": "1.0",
+  "minimumWindowsGshVersion": "0.1.0",
+  "type": "csharp",
+  "entry": "WindowsGSH.Modules.SevenDaysToDie.SevenDaysToDieModule",
+  "steam": {
+    "appId": "294420",
+    "anonymous": true,
+    "validate": true
+  },
+  "entryPoints": {
+    "start": "7DaysToDieServer.exe",
+    "processName": "7DaysToDieServer"
+  },
+  "runtime": {
+    "allowsEmbeddedConsole": true,
+    "portIncrements": 3,
+    "queryProtocol": "process",
+    "defaultArguments": "{server.additionalArguments}",
+    "logPath": "WindowsGSHData\\Logs\\server-output.log",
+    "stop": {
+      "strategy": "closeWindow",
+      "waitMilliseconds": 30000,
+      "killAfterTimeout": true
+    }
+  },
+  "capabilities": {
+    "directConnection": true
+  },
+  "configFields": [
+    { "key": "server.name", "label": "Server Name", "type": "Text", "defaultValue": "7 Days to Die Dedicated Server", "required": true, "group": "Server" },
+    { "key": "server.description", "label": "Description", "type": "Text", "defaultValue": "A WindowsGSH 7 Days to Die server", "group": "Server" },
+    { "key": "server.password", "label": "Server Password", "type": "Password", "defaultValue": "", "group": "Security" },
+    { "key": "server.visibility", "label": "Server Visibility", "type": "Select", "defaultValue": "2", "required": true, "group": "Network", "options": ["0", "1", "2"], "description": "0 = Unlisted; 1 = Friends; 2 = Public." },
+    { "key": "network.port", "label": "Base Game Port", "type": "Port", "defaultValue": 26900, "required": true, "minimum": 1, "maximum": 65533, "group": "Network", "description": "Uses this TCP port and three UDP ports starting here." },
+    { "key": "network.crossplay", "label": "Allow Crossplay", "type": "Boolean", "defaultValue": true, "group": "Network" },
+    { "key": "server.maxPlayers", "label": "Maximum Players", "type": "Number", "defaultValue": 8, "minimum": 1, "maximum": 64, "group": "Server" },
+    { "key": "server.world", "label": "Game World", "type": "Text", "defaultValue": "Navezgane", "required": true, "group": "World", "description": "Use Navezgane, RWG, or an installed world name." },
+    { "key": "server.gameName", "label": "Save Game Name", "type": "Text", "defaultValue": "WindowsGSH", "required": true, "group": "World" },
+    { "key": "server.worldSeed", "label": "Random World Seed", "type": "Text", "defaultValue": "WindowsGSH", "group": "World" },
+    { "key": "server.worldSize", "label": "Random World Size", "type": "Number", "defaultValue": 6144, "minimum": 2048, "maximum": 16384, "group": "World" },
+    { "key": "server.difficulty", "label": "Game Difficulty", "type": "Number", "defaultValue": 1, "minimum": 0, "maximum": 5, "group": "Gameplay" },
+    { "key": "security.eac", "label": "Enable Easy Anti-Cheat", "type": "Boolean", "defaultValue": true, "group": "Security" },
+    { "key": "telnet.enabled", "label": "Enable Telnet Administration", "type": "Boolean", "defaultValue": false, "group": "External Administration", "description": "Private administrative service. WindowsGSH does not currently expose it as an in-app RCON capability." },
+    { "key": "telnet.port", "label": "Telnet Port", "type": "Port", "defaultValue": 8081, "minimum": 1, "maximum": 65535, "group": "External Administration", "visibleWhen": { "key": "telnet.enabled", "isTruthy": true } },
+    { "key": "telnet.password", "label": "Telnet Password", "type": "Password", "defaultValue": "", "group": "External Administration", "visibleWhen": { "key": "telnet.enabled", "isTruthy": true }, "description": "Leave blank for loopback-only access. Use a strong unique password before any remote exposure." },
+    { "key": "web.enabled", "label": "Enable Web Dashboard", "type": "Boolean", "defaultValue": false, "group": "External Administration" },
+    { "key": "web.port", "label": "Web Dashboard Port", "type": "Port", "defaultValue": 8080, "minimum": 1, "maximum": 65535, "group": "External Administration", "visibleWhen": { "key": "web.enabled", "isTruthy": true } },
+    { "key": "web.mapRendering", "label": "Enable Web Map Rendering", "type": "Boolean", "defaultValue": false, "group": "External Administration", "visibleWhen": { "key": "web.enabled", "isTruthy": true } },
+    { "key": "server.additionalArguments", "label": "Additional Arguments", "type": "CommandLine", "defaultValue": "", "group": "Launch" }
+  ],
+  "ports": [
+    { "id": "game-tcp", "name": "Game and Details Port", "protocol": "tcp", "configField": "network.port", "required": true },
+    { "id": "game-udp", "name": "Game Network Ports", "protocol": "udp", "configField": "network.port", "rangeSize": 3, "required": true },
+    { "id": "telnet", "name": "Optional Telnet Administration", "protocol": "tcp", "configField": "telnet.port", "required": false, "openExternally": false },
+    { "id": "web", "name": "Optional Web Dashboard", "protocol": "tcp", "configField": "web.port", "required": false, "openExternally": false }
+  ],
+  "backupTargets": [
+    { "key": "data", "label": "Worlds, Saves, and Administration Data", "path": "WindowsGSHData", "type": "directory", "required": true },
+    { "key": "config", "label": "Server Configuration", "path": "serverconfig.xml", "type": "file" },
+    { "key": "mods", "label": "Server Mods", "path": "Mods", "type": "directory" }
+  ],
+  "addons": []
+}
